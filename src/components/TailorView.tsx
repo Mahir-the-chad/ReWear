@@ -28,12 +28,12 @@ interface TailorViewProps {
   onCompleteWithProof: (orderId: string, proofPhotoUrl: string) => void;
 }
 
-const STATUS_LABELS: Record<OrderStatus, { text: string; color: string }> = {
-  pending: { text: 'Pending Quote', color: 'var(--amber-text)' },
-  quote_accepted: { text: 'Quote Accepted', color: 'var(--terracotta)' },
-  received: { text: 'Picked Up / Received', color: 'var(--terracotta)' },
-  stitching: { text: 'Stitching in Progress', color: 'var(--terracotta)' },
-  ready: { text: 'Ready / Delivered', color: 'var(--sage)' },
+const STATUS_META: Record<OrderStatus, { text: string; className: string }> = {
+  pending: { text: 'Pending Quote', className: 'status-text status-pending' },
+  quote_accepted: { text: 'Quote Accepted', className: 'status-text status-active' },
+  received: { text: 'Picked Up / Received', className: 'status-text status-active' },
+  stitching: { text: 'Stitching in Progress', className: 'status-text status-active' },
+  ready: { text: 'Ready / Delivered', className: 'status-text status-ready' },
 };
 
 const STATUS_PRIORITY: Record<OrderStatus, number> = {
@@ -55,7 +55,6 @@ export function TailorView({
   onAdjustQuote,
   onCompleteWithProof,
 }: TailorViewProps) {
-  // Auth card mode & inputs
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [loginId, setLoginId] = useState('');
   const [loginName, setLoginName] = useState('');
@@ -65,13 +64,11 @@ export function TailorView({
     message: string;
   } | null>(null);
 
-  // New tailor registration inputs
   const [regName, setRegName] = useState('');
   const [regArea, setRegArea] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [registeredTailor, setRegisteredTailor] = useState<Tailor | null>(null);
 
-  // Job queue modals
   const [adjustingOrder, setAdjustingOrder] = useState<RepairOrder | null>(null);
   const [adjustAmount, setAdjustAmount] = useState<number>(0);
   const [adjustNote, setAdjustNote] = useState<string>('');
@@ -236,42 +233,24 @@ export function TailorView({
     setProofError('');
   };
 
-  // NOT LOGGED IN (OR REVOKED): SHOW CLEAN AUTH CARD WITH LOGIN & APPLY MODES
+  // NOT LOGGED IN: SHOW AUTH CARD
   if (!activeTailor) {
     return (
-      <div className="mx-auto max-w-xl space-y-6 pb-16 pt-6 sm:pt-10">
-        <div className="space-y-1.5 text-center">
-          <p className="text-xs font-medium" style={{ color: 'var(--sage)' }}>
-            Ghatkopar East Partner Portal · Verified Tailors Only
-          </p>
-          <h1
-            className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            Tailor Dashboard Access
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--ink-muted)' }}>
+      <div className="auth-shell">
+        <div className="auth-header">
+          <p className="eyebrow-label">Ghatkopar East Partner Portal · Verified Tailors Only</p>
+          <h1 className="dashboard-title">Tailor Dashboard Access</h1>
+          <p className="section-subtitle">
             Log in with your approved Tailor ID, or apply to join the ReWear Loop neighborhood
             network.
           </p>
         </div>
 
-        <div
-          className="rounded-2xl border p-5 sm:p-7"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          {/* Mode Toggle: Tailor Login | Apply as New Tailor */}
+        <div className="auth-card">
           <div
             role="tablist"
             aria-label="Tailor authentication mode"
-            className="mb-6 grid grid-cols-2 rounded-xl border p-1"
-            style={{
-              backgroundColor: 'var(--bg-subtle)',
-              borderColor: 'var(--border-hairline)',
-            }}
+            className="segmented-bar segmented-bar-full"
           >
             <button
               type="button"
@@ -281,16 +260,7 @@ export function TailorView({
                 setAuthMode('login');
                 setLoginFeedback(null);
               }}
-              className="min-h-[42px] cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm"
-              style={
-                authMode === 'login'
-                  ? {
-                      backgroundColor: 'var(--bg-surface)',
-                      color: 'var(--ink-primary)',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                    }
-                  : { color: 'var(--ink-secondary)' }
-              }
+              className={authMode === 'login' ? 'segmented-tab is-active' : 'segmented-tab'}
             >
               Tailor Login
             </button>
@@ -302,55 +272,36 @@ export function TailorView({
                 setAuthMode('register');
                 setLoginFeedback(null);
               }}
-              className="min-h-[42px] cursor-pointer whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm"
-              style={
-                authMode === 'register'
-                  ? {
-                      backgroundColor: 'var(--bg-surface)',
-                      color: 'var(--ink-primary)',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-                    }
-                  : { color: 'var(--ink-secondary)' }
-              }
+              className={authMode === 'register' ? 'segmented-tab is-active' : 'segmented-tab'}
             >
               Apply as New Tailor
             </button>
           </div>
 
           {authMode === 'login' ? (
-            <div className="space-y-5">
+            <div>
               {loginFeedback && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2.5 rounded-xl border p-3.5 text-sm"
-                  style={
+                  className={
                     loginFeedback.type === 'pending'
-                      ? {
-                          backgroundColor: 'var(--amber-soft)',
-                          borderColor: 'var(--amber-text)',
-                          color: 'var(--amber-text)',
-                        }
-                      : {
-                          backgroundColor: 'var(--terracotta-soft)',
-                          borderColor: 'var(--terracotta)',
-                          color: 'var(--terracotta)',
-                        }
+                      ? 'alert-banner alert-banner-amber'
+                      : 'alert-banner alert-banner-terracotta'
                   }
+                  style={{ marginBottom: 18 }}
                 >
-                  {loginFeedback.type === 'pending' && (
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  )}
-                  <p className="font-medium leading-snug">{loginFeedback.message}</p>
+                  <div className="alert-row">
+                    {loginFeedback.type === 'pending' && (
+                      <Clock size={16} style={{ marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
+                    )}
+                    <p style={{ fontWeight: 600 }}>{loginFeedback.message}</p>
+                  </div>
                 </div>
               )}
 
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="tailor-login-id"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+              <form onSubmit={handleLoginSubmit} className="auth-form">
+                <div className="field-group">
+                  <label htmlFor="tailor-login-id" className="field-label">
                     Tailor ID
                   </label>
                   <input
@@ -360,20 +311,12 @@ export function TailorView({
                     value={loginId}
                     onChange={(e) => setLoginId(e.target.value)}
                     placeholder="e.g., TLR-101"
-                    className="font-mono-tabular min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input font-mono-tabular"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="tailor-login-name"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+                <div className="field-group">
+                  <label htmlFor="tailor-login-name" className="field-label">
                     Tailor / Shop Name
                   </label>
                   <input
@@ -383,20 +326,12 @@ export function TailorView({
                     value={loginName}
                     onChange={(e) => setLoginName(e.target.value)}
                     placeholder="e.g., Vicky Tailor"
-                    className="min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="tailor-login-password"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+                <div className="field-group">
+                  <label htmlFor="tailor-login-password" className="field-label">
                     Password
                   </label>
                   <input
@@ -406,121 +341,90 @@ export function TailorView({
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="min-h-[46px] w-full cursor-pointer rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                  style={{ backgroundColor: 'var(--terracotta)' }}
-                >
+                <button type="submit" className="btn-primary btn-block">
                   Log In to Tailor Dashboard
                 </button>
               </form>
 
-              {/* Demo Credentials Hint Box */}
-              <div
-                className="space-y-2.5 rounded-xl border p-4"
-                style={{
-                  backgroundColor: 'var(--bg-canvas)',
-                  borderColor: 'var(--border-hairline)',
-                }}
-              >
-                <p className="text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-                  Demo Pilot Tailor Credentials (Ghatkopar East)
-                </p>
-                <div className="space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono-tabular" style={{ color: 'var(--ink-primary)' }}>
-                      TLR-101 / Vicky Tailor / vicky123
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleFillDemoAccount('TLR-101', 'Vicky Tailor', 'vicky123')
-                      }
-                      className="cursor-pointer font-semibold underline"
-                      style={{ color: 'var(--sage)' }}
-                    >
-                      Use credentials
-                    </button>
-                  </div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono-tabular" style={{ color: 'var(--ink-primary)' }}>
-                      TLR-102 / Concept Tailors (90 Feet Rd) / concept123
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleFillDemoAccount(
-                          'TLR-102',
-                          'Concept Tailors (90 Feet Rd)',
-                          'concept123'
-                        )
-                      }
-                      className="cursor-pointer font-semibold underline"
-                      style={{ color: 'var(--sage)' }}
-                    >
-                      Use credentials
-                    </button>
-                  </div>
+              <div className="demo-hint-box">
+                <p className="demo-hint-title">Demo Pilot Tailor Credentials (Ghatkopar East)</p>
+                <div className="demo-cred-row">
+                  <span className="font-mono-tabular">TLR-101 / Vicky Tailor / vicky123</span>
+                  <button
+                    type="button"
+                    onClick={() => handleFillDemoAccount('TLR-101', 'Vicky Tailor', 'vicky123')}
+                    className="btn-link btn-link-sage"
+                  >
+                    Use credentials
+                  </button>
+                </div>
+                <div className="demo-cred-row">
+                  <span className="font-mono-tabular">
+                    TLR-102 / Concept Tailors (90 Feet Rd) / concept123
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleFillDemoAccount(
+                        'TLR-102',
+                        'Concept Tailors (90 Feet Rd)',
+                        'concept123'
+                      )
+                    }
+                    className="btn-link btn-link-sage"
+                  >
+                    Use credentials
+                  </button>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="space-y-5">
+            <div>
               {registeredTailor && (
                 <div
                   role="status"
-                  className="space-y-2 rounded-xl border p-4 text-sm"
-                  style={{
-                    backgroundColor: 'var(--sage-soft)',
-                    borderColor: 'var(--sage)',
-                  }}
+                  className="alert-banner alert-banner-sage"
+                  style={{ marginBottom: 18 }}
                 >
-                  <p className="font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                  <p style={{ fontWeight: 600 }}>
                     Application Submitted — Save Your Tailor ID:{' '}
                     <span
-                      className="font-mono-tabular underline"
-                      style={{ color: 'var(--terracotta)' }}
+                      className="font-mono-tabular"
+                      style={{ color: 'var(--terracotta)', textDecoration: 'underline' }}
                     >
                       {registeredTailor.id}
                     </span>
                   </p>
-                  <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                  <p style={{ fontSize: '0.8rem', color: 'var(--ink-secondary)' }}>
                     {registeredTailor.name} ({registeredTailor.area}) has been registered with
                     status <strong>Pending Approval</strong>. An Admin must approve your account in
                     the Admin Impact tab before you can log in or receive repair orders.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAuthMode('login');
-                      setLoginId(registeredTailor.id);
-                      setLoginName(registeredTailor.name);
-                      setLoginPassword('');
-                      setLoginFeedback(null);
-                    }}
-                    className="cursor-pointer text-xs font-semibold underline"
-                    style={{ color: 'var(--sage)' }}
-                  >
-                    Go to Tailor Login with {registeredTailor.id} →
-                  </button>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('login');
+                        setLoginId(registeredTailor.id);
+                        setLoginName(registeredTailor.name);
+                        setLoginPassword('');
+                        setLoginFeedback(null);
+                      }}
+                      className="btn-link btn-link-sage"
+                    >
+                      Go to Tailor Login with {registeredTailor.id} →
+                    </button>
+                  </div>
                 </div>
               )}
 
-              <form onSubmit={handleRegisterSubmit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="reg-shop-name"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+              <form onSubmit={handleRegisterSubmit} className="auth-form">
+                <div className="field-group">
+                  <label htmlFor="reg-shop-name" className="field-label">
                     Shop / Tailor Name
                   </label>
                   <input
@@ -530,20 +434,12 @@ export function TailorView({
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
                     placeholder="e.g., Shanti Ladies & Gents Tailor"
-                    className="min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="reg-area"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+                <div className="field-group">
+                  <label htmlFor="reg-area" className="field-label">
                     Ghatkopar Neighborhood / Street
                   </label>
                   <input
@@ -553,20 +449,12 @@ export function TailorView({
                     value={regArea}
                     onChange={(e) => setRegArea(e.target.value)}
                     placeholder="e.g., Tilak Road, Sindhu Wadi, Ghatkopar East"
-                    className="min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="reg-password"
-                    className="block text-sm font-medium"
-                    style={{ color: 'var(--ink-primary)' }}
-                  >
+                <div className="field-group">
+                  <label htmlFor="reg-password" className="field-label">
                     Create Password
                   </label>
                   <input
@@ -577,20 +465,12 @@ export function TailorView({
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
                     placeholder="Minimum 4 characters"
-                    className="min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-surface)',
-                    }}
+                    className="form-input"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                  style={{ backgroundColor: 'var(--sage)' }}
-                >
-                  <UserPlus className="h-4 w-4" aria-hidden="true" />
+                <button type="submit" className="btn-sage btn-block">
+                  <UserPlus size={16} aria-hidden="true" />
                   Submit Tailor Application
                 </button>
               </form>
@@ -603,233 +483,120 @@ export function TailorView({
 
   // LOGGED-IN SCOPED TAILOR DASHBOARD
   return (
-    <div className="space-y-8 pb-16 pt-4 sm:pt-8">
-      {/* Header + Scoped Tailor Info + Logout */}
-      <section
-        className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end"
-        style={{ borderColor: 'var(--border-hairline)' }}
-      >
-        <div className="space-y-1">
-          <p className="text-xs font-medium" style={{ color: 'var(--sage)' }}>
+    <div className="dashboard-stack">
+      <section className="dashboard-header">
+        <div>
+          <p className="eyebrow-label">
             Approved Partner Tailor · <span className="font-mono-tabular">{activeTailor.id}</span>
           </p>
-          <h1
-            className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            {activeTailor.name}
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--ink-muted)' }}>
-            {activeTailor.area}
-          </p>
+          <h1 className="dashboard-title">{activeTailor.name}</h1>
+          <p className="section-subtitle">{activeTailor.area}</p>
         </div>
 
-        <button
-          type="button"
-          onClick={onLogoutTailor}
-          className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 self-start whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-semibold transition-colors sm:self-auto"
-          style={{
-            borderColor: 'var(--border-strong)',
-            backgroundColor: 'var(--bg-surface)',
-            color: 'var(--ink-primary)',
-          }}
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
+        <button type="button" onClick={onLogoutTailor} className="btn-secondary">
+          <LogOut size={16} aria-hidden="true" />
           Logout
         </button>
       </section>
 
-      {/* Summary Strip */}
       <section aria-label="Tailor summary metrics" className="kpi-grid">
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Pending Requests
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--amber-text)' }}
-          >
-            {summary.pendingRequests}
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Awaiting one-tap quote approval
-          </p>
+        <div className="kpi-card">
+          <p className="kpi-label">Pending Requests</p>
+          <p className="kpi-value kpi-value-amber">{summary.pendingRequests}</p>
+          <p className="kpi-sub">Awaiting one-tap quote approval</p>
         </div>
 
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Active Jobs
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--terracotta)' }}
-          >
-            {summary.activeJobs}
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Accepted, received, or stitching
-          </p>
+        <div className="kpi-card">
+          <p className="kpi-label">Active Jobs</p>
+          <p className="kpi-value kpi-value-terracotta">{summary.activeJobs}</p>
+          <p className="kpi-sub">Accepted, received, or stitching</p>
         </div>
 
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Total Earnings (after 10% commission)
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--sage)' }}
-          >
-            {formatRupees(summary.completedEarnings)}
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
+        <div className="kpi-card">
+          <p className="kpi-label">Total Earnings (after 10% commission)</p>
+          <p className="kpi-value kpi-value-sage">{formatRupees(summary.completedEarnings)}</p>
+          <p className="kpi-sub">
             +{formatRupees(summary.pipelineEarnings)} in active &amp; pending queue
           </p>
         </div>
       </section>
 
-      {/* One-Tap Job Queue */}
-      <section aria-labelledby="job-queue-heading" className="space-y-4">
-        <div className="flex items-baseline justify-between">
-          <h2
-            id="job-queue-heading"
-            className="font-display text-2xl font-semibold tracking-tight"
-            style={{ color: 'var(--ink-primary)' }}
-          >
+      <section aria-labelledby="job-queue-heading" className="section-block">
+        <div className="section-header-row">
+          <h2 id="job-queue-heading" className="section-title">
             One-Tap Job Queue
           </h2>
-          <span className="font-mono-tabular text-xs" style={{ color: 'var(--ink-muted)' }}>
+          <span className="section-meta-note font-mono-tabular">
             {tailorOrders.length} assigned jobs
           </span>
         </div>
 
         {tailorOrders.length === 0 ? (
-          <div
-            className="rounded-2xl border p-8 text-center"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
-            <p className="text-sm font-medium" style={{ color: 'var(--ink-secondary)' }}>
-              No repair orders assigned to {activeTailor.name} yet. New bookings from Customer View
-              will appear here immediately.
-            </p>
+          <div className="empty-state-box">
+            No repair orders assigned to {activeTailor.name} yet. New bookings from Customer View
+            will appear here immediately.
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="cards-stack">
             {tailorOrders.map((order) => {
               const { finalTotal, tailorEarnings, commission } = calculateOrderFinancials(order);
-              const statusMeta = STATUS_LABELS[order.status];
+              const statusMeta = STATUS_META[order.status];
 
               return (
-                <article
-                  key={order.id}
-                  className="rounded-2xl border p-5 sm:p-6"
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-hairline)',
-                  }}
-                >
-                  <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                    {/* Photo column */}
-                    <div className="lg:col-span-3">
-                      <div className={order.proofPhotoUrl ? 'grid grid-cols-2 gap-2' : ''}>
-                        <div className="space-y-1">
-                          <span
-                            className="block text-[11px] font-medium"
-                            style={{ color: 'var(--ink-muted)' }}
-                          >
-                            Before
+                <article key={order.id} className="order-card">
+                  <div className="tailor-job-grid">
+                    <div className={order.proofPhotoUrl ? 'proof-pair-grid' : ''}>
+                      <div className="proof-slot">
+                        <span className="proof-slot-label">Before</span>
+                        <div className="photo-preview-frame">
+                          <SafeImage
+                            src={order.damagePhotoUrl}
+                            alt={`Damage photo for ${order.id}`}
+                            className="photo-preview-img"
+                          />
+                        </div>
+                      </div>
+
+                      {order.proofPhotoUrl && (
+                        <div className="proof-slot">
+                          <span className="proof-slot-label proof-slot-label-sage">
+                            After Proof
                           </span>
-                          <div
-                            className="overflow-hidden rounded-xl border"
-                            style={{ borderColor: 'var(--border-hairline)' }}
-                          >
+                          <div className="photo-preview-frame photo-preview-frame-sage">
                             <SafeImage
-                              src={order.damagePhotoUrl}
-                              alt={`Damage photo for ${order.id}`}
-                              className="aspect-[4/3] w-full object-cover"
+                              src={order.proofPhotoUrl}
+                              alt={`Finished repair proof for ${order.id}`}
+                              className="photo-preview-img"
                             />
                           </div>
                         </div>
-
-                        {order.proofPhotoUrl && (
-                          <div className="space-y-1">
-                            <span
-                              className="block text-[11px] font-medium"
-                              style={{ color: 'var(--sage)' }}
-                            >
-                              After Proof
-                            </span>
-                            <div
-                              className="overflow-hidden rounded-xl border"
-                              style={{ borderColor: 'var(--sage)' }}
-                            >
-                              <SafeImage
-                                src={order.proofPhotoUrl}
-                                alt={`Finished repair proof for ${order.id}`}
-                                className="aspect-[4/3] w-full object-cover"
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </div>
+                      )}
                     </div>
 
-                    {/* Details & Actions column */}
-                    <div className="flex flex-col justify-between gap-4 lg:col-span-9">
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="tailor-job-body">
+                      <div>
+                        <div className="tailor-job-top">
                           <div>
-                            <p
-                              className="text-xs font-semibold"
-                              style={{ color: statusMeta.color }}
-                            >
+                            <p className={statusMeta.className}>
                               {statusMeta.text} ·{' '}
                               <span className="font-mono-tabular">{order.id}</span>
                             </p>
-                            <h3
-                              className="mt-0.5 text-lg font-semibold"
-                              style={{ color: 'var(--ink-primary)' }}
-                            >
+                            <h3 className="order-title" style={{ marginTop: 4 }}>
                               {order.garmentType} — {order.serviceName}
                               {order.isBulk ? ` (${order.quantity} pcs bulk)` : ''}
                             </h3>
                           </div>
 
-                          <div className="text-left sm:text-right">
-                            <p
-                              className="font-mono-tabular text-xl font-semibold"
-                              style={{ color: 'var(--ink-primary)' }}
-                            >
-                              {formatRupees(finalTotal)}
-                            </p>
-                            <p className="font-mono-tabular text-xs" style={{ color: 'var(--sage)' }}>
+                          <div className="tailor-payout-block">
+                            <p className="tailor-payout-total">{formatRupees(finalTotal)}</p>
+                            <p className="tailor-payout-net">
                               Net payout {formatRupees(tailorEarnings)} (10% fee{' '}
                               {formatRupees(commission)})
                             </p>
                           </div>
                         </div>
 
-                        <p className="text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
+                        <p className="order-meta-line">
                           <span>Customer: {order.customerName}</span>
                           {' · '}
                           <span>
@@ -842,13 +609,13 @@ export function TailorView({
                         </p>
 
                         {order.customerNotes && (
-                          <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                          <p className="field-helper" style={{ marginTop: 6 }}>
                             Customer note: “{order.customerNotes}”
                           </p>
                         )}
 
                         {order.quoteAdjustment !== 0 && (
-                          <p className="text-xs font-medium" style={{ color: 'var(--amber-text)' }}>
+                          <p className="order-note-amber">
                             Adjusted by{' '}
                             <span className="font-mono-tabular">
                               {order.quoteAdjustment > 0 ? '+' : '−'}
@@ -859,17 +626,12 @@ export function TailorView({
                         )}
                       </div>
 
-                      {/* One-Tap Action Row */}
-                      <div
-                        className="flex flex-wrap items-center gap-2.5 border-t pt-4"
-                        style={{ borderColor: 'var(--border-hairline)' }}
-                      >
+                      <div className="tailor-action-row">
                         {order.status === 'pending' && (
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(order.id, 'quote_accepted')}
-                            className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                            style={{ backgroundColor: 'var(--terracotta)' }}
+                            className="btn-primary"
                           >
                             Accept Quote
                           </button>
@@ -879,8 +641,7 @@ export function TailorView({
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(order.id, 'received')}
-                            className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                            style={{ backgroundColor: 'var(--sage)' }}
+                            className="btn-sage"
                           >
                             Mark Picked Up / Received
                           </button>
@@ -890,8 +651,7 @@ export function TailorView({
                           <button
                             type="button"
                             onClick={() => onUpdateStatus(order.id, 'stitching')}
-                            className="min-h-[44px] cursor-pointer whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                            style={{ backgroundColor: 'var(--sage)' }}
+                            className="btn-sage"
                           >
                             Start Stitching
                           </button>
@@ -901,10 +661,9 @@ export function TailorView({
                           <button
                             type="button"
                             onClick={() => openProofModal(order)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-                            style={{ backgroundColor: 'var(--terracotta)' }}
+                            className="btn-primary"
                           >
-                            <Camera className="h-4 w-4" aria-hidden="true" />
+                            <Camera size={16} aria-hidden="true" />
                             Mark Ready (Upload Proof)
                           </button>
                         )}
@@ -913,24 +672,16 @@ export function TailorView({
                           <button
                             type="button"
                             onClick={() => openAdjustModal(order)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors"
-                            style={{
-                              borderColor: 'var(--border-strong)',
-                              backgroundColor: 'var(--bg-canvas)',
-                              color: 'var(--ink-primary)',
-                            }}
+                            className="btn-secondary"
                           >
-                            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+                            <SlidersHorizontal size={15} aria-hidden="true" />
                             Adjust Quote
                           </button>
                         )}
 
                         {order.status === 'ready' && (
-                          <span
-                            className="inline-flex items-center gap-1.5 text-sm font-semibold"
-                            style={{ color: 'var(--sage)' }}
-                          >
-                            <Check className="h-4 w-4" aria-hidden="true" />
+                          <span className="completed-proof-label">
+                            <Check size={16} aria-hidden="true" />
                             Completed with Before &amp; After proof
                             {order.actualTurnaroundHrs
                               ? ` · ${order.actualTurnaroundHrs} hrs turnaround`
@@ -954,26 +705,15 @@ export function TailorView({
           aria-modal="true"
           aria-labelledby="adjust-quote-title"
           onClick={() => setAdjustingOrder(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          className="modal-backdrop"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl border p-5 sm:p-6"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
-            <div className="flex items-start justify-between gap-3">
+          <div onClick={(e) => e.stopPropagation()} className="modal-dialog">
+            <div className="modal-header">
               <div>
-                <h3
-                  id="adjust-quote-title"
-                  className="font-display text-xl font-semibold"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
+                <h3 id="adjust-quote-title" className="modal-title">
                   Adjust Quote · {adjustingOrder.id}
                 </h3>
-                <p className="mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
+                <p className="field-helper">
                   {adjustingOrder.garmentType} — {adjustingOrder.serviceName}
                 </p>
               </div>
@@ -981,42 +721,28 @@ export function TailorView({
                 type="button"
                 onClick={() => setAdjustingOrder(null)}
                 aria-label="Close quote adjustment dialog"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
-                style={{ color: 'var(--ink-secondary)' }}
+                className="btn-icon"
               >
-                <X className="h-5 w-5" />
+                <X size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveAdjustment} className="mt-5 space-y-4">
-              <div className="space-y-2">
-                <label
-                  htmlFor="quote-adjust-input"
-                  className="block text-sm font-medium"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
+            <form
+              onSubmit={handleSaveAdjustment}
+              className="auth-form"
+              style={{ marginTop: 18 }}
+            >
+              <div className="field-group">
+                <label htmlFor="quote-adjust-input" className="field-label">
                   Price Adjustment (₹)
                 </label>
-                <div className="flex flex-wrap gap-2">
+                <div className="preset-row">
                   {[-20, -10, 0, 10, 20, 30].map((preset) => (
                     <button
                       key={preset}
                       type="button"
                       onClick={() => setAdjustAmount(preset)}
-                      className="font-mono-tabular min-h-[36px] cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-semibold"
-                      style={
-                        adjustAmount === preset
-                          ? {
-                              backgroundColor: 'var(--terracotta)',
-                              borderColor: 'var(--terracotta)',
-                              color: '#ffffff',
-                            }
-                          : {
-                              backgroundColor: 'var(--bg-canvas)',
-                              borderColor: 'var(--border-hairline)',
-                              color: 'var(--ink-primary)',
-                            }
-                      }
+                      className={adjustAmount === preset ? 'preset-btn is-active' : 'preset-btn'}
                     >
                       {preset > 0 ? `+₹${preset}` : preset < 0 ? `−₹${Math.abs(preset)}` : '₹0'}
                     </button>
@@ -1030,20 +756,12 @@ export function TailorView({
                   max={300}
                   value={adjustAmount}
                   onChange={(e) => setAdjustAmount(Number(e.target.value) || 0)}
-                  className="font-mono-tabular min-h-[44px] w-full rounded-lg border px-3.5 py-2 text-sm"
-                  style={{
-                    borderColor: 'var(--border-strong)',
-                    backgroundColor: 'var(--bg-surface)',
-                  }}
+                  className="form-input font-mono-tabular"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="quote-adjust-note"
-                  className="block text-sm font-medium"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
+              <div className="field-group">
+                <label htmlFor="quote-adjust-note" className="field-label">
                   Short Reason Note
                 </label>
                 <input
@@ -1052,22 +770,22 @@ export function TailorView({
                   value={adjustNote}
                   onChange={(e) => setAdjustNote(e.target.value)}
                   placeholder="e.g., Heavy metal zipper + inner lining reinforcement"
-                  className="min-h-[44px] w-full rounded-lg border px-3.5 py-2 text-sm"
-                  style={{
-                    borderColor: 'var(--border-strong)',
-                    backgroundColor: 'var(--bg-surface)',
-                  }}
+                  className="form-input"
                 />
               </div>
 
               <div
-                className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm"
-                style={{ backgroundColor: 'var(--bg-canvas)' }}
+                className="price-row"
+                style={{
+                  background: 'var(--bg-canvas)',
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                }}
               >
-                <span style={{ color: 'var(--ink-secondary)' }}>Updated Order Total</span>
+                <span>Updated Order Total</span>
                 <span
-                  className="font-mono-tabular font-semibold"
-                  style={{ color: 'var(--terracotta)' }}
+                  className="font-mono-tabular"
+                  style={{ fontWeight: 600, color: 'var(--terracotta)' }}
                 >
                   {formatRupees(
                     calculateOrderFinancials({
@@ -1078,23 +796,15 @@ export function TailorView({
                 </span>
               </div>
 
-              <div className="flex justify-end gap-2 pt-1">
+              <div className="modal-footer" style={{ marginTop: 4 }}>
                 <button
                   type="button"
                   onClick={() => setAdjustingOrder(null)}
-                  className="min-h-[44px] cursor-pointer rounded-xl border px-4 py-2 text-sm font-semibold"
-                  style={{
-                    borderColor: 'var(--border-strong)',
-                    color: 'var(--ink-secondary)',
-                  }}
+                  className="btn-secondary"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="min-h-[44px] cursor-pointer rounded-xl px-5 py-2 text-sm font-semibold text-white"
-                  style={{ backgroundColor: 'var(--terracotta)' }}
-                >
+                <button type="submit" className="btn-primary">
                   Save Adjustment
                 </button>
               </div>
@@ -1110,26 +820,15 @@ export function TailorView({
           aria-modal="true"
           aria-labelledby="proof-modal-title"
           onClick={() => setProofOrder(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
+          className="modal-backdrop"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-xl rounded-2xl border p-5 sm:p-6"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-hairline)',
-            }}
-          >
-            <div className="flex items-start justify-between gap-3">
+          <div onClick={(e) => e.stopPropagation()} className="modal-dialog modal-dialog-wide">
+            <div className="modal-header">
               <div>
-                <h3
-                  id="proof-modal-title"
-                  className="font-display text-xl font-semibold"
-                  style={{ color: 'var(--ink-primary)' }}
-                >
+                <h3 id="proof-modal-title" className="modal-title">
                   Before &amp; After Repair Proof
                 </h3>
-                <p className="mt-0.5 text-xs" style={{ color: 'var(--ink-muted)' }}>
+                <p className="field-helper">
                   Upload a photo of the completed repair for {proofOrder.id} before marking Ready /
                   Delivered.
                 </p>
@@ -1138,35 +837,26 @@ export function TailorView({
                 type="button"
                 onClick={() => setProofOrder(null)}
                 aria-label="Close proof upload dialog"
-                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg"
-                style={{ color: 'var(--ink-secondary)' }}
+                className="btn-icon"
               >
-                <X className="h-5 w-5" />
+                <X size={18} />
               </button>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <span
-                  className="block text-xs font-semibold"
-                  style={{ color: 'var(--ink-secondary)' }}
-                >
-                  Before (Customer Damage Photo)
-                </span>
-                <div
-                  className="overflow-hidden rounded-xl border"
-                  style={{ borderColor: 'var(--border-hairline)' }}
-                >
+            <div className="form-two-col" style={{ marginTop: 18 }}>
+              <div className="proof-slot">
+                <span className="proof-slot-label">Before (Customer Damage Photo)</span>
+                <div className="photo-preview-frame">
                   <SafeImage
                     src={proofOrder.damagePhotoUrl}
                     alt={`Damage photo for ${proofOrder.id}`}
-                    className="aspect-[4/3] w-full object-cover"
+                    className="photo-preview-img"
                   />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <span className="block text-xs font-semibold" style={{ color: 'var(--sage)' }}>
+              <div className="proof-slot">
+                <span className="proof-slot-label proof-slot-label-sage">
                   After (Required Finished Repair Photo)
                 </span>
                 <input
@@ -1177,22 +867,19 @@ export function TailorView({
                   className="sr-only"
                 />
                 {proofPhotoUrl ? (
-                  <div className="space-y-2">
-                    <div
-                      className="overflow-hidden rounded-xl border"
-                      style={{ borderColor: 'var(--sage)' }}
-                    >
+                  <div className="field-group">
+                    <div className="photo-preview-frame photo-preview-frame-sage">
                       <img
                         src={proofPhotoUrl}
                         alt="Finished repair proof preview"
-                        className="aspect-[4/3] w-full object-cover"
+                        className="photo-preview-img"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => proofInputRef.current?.click()}
-                      className="cursor-pointer text-xs font-semibold underline"
-                      style={{ color: 'var(--sage)' }}
+                      className="btn-link btn-link-sage"
+                      style={{ alignSelf: 'flex-start' }}
                     >
                       Replace photo
                     </button>
@@ -1202,42 +889,31 @@ export function TailorView({
                     type="button"
                     onClick={() => proofInputRef.current?.click()}
                     disabled={isCompressingProof}
-                    className="flex aspect-[4/3] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-4 text-center"
-                    style={{
-                      borderColor: 'var(--sage)',
-                      backgroundColor: 'var(--sage-soft)',
-                      color: 'var(--ink-primary)',
-                    }}
+                    className="upload-dropzone upload-dropzone-sage"
                   >
-                    <Camera className="h-6 w-6" style={{ color: 'var(--sage)' }} aria-hidden="true" />
-                    <span className="text-xs font-semibold">
+                    <Camera size={22} color="#3b5d47" aria-hidden="true" />
+                    <span className="upload-dropzone-title">
                       {isCompressingProof
                         ? 'Compressing photo...'
                         : 'Upload Finished Stitch Photo'}
                     </span>
-                    <span className="text-[11px]" style={{ color: 'var(--ink-secondary)' }}>
-                      Required to complete job
-                    </span>
+                    <span className="upload-dropzone-sub">Required to complete job</span>
                   </button>
                 )}
               </div>
             </div>
 
             {proofError && (
-              <p className="mt-3 text-xs font-medium" style={{ color: 'var(--terracotta)' }}>
+              <p className="field-error" style={{ marginTop: 12 }}>
                 {proofError}
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+            <div className="modal-footer">
               <button
                 type="button"
                 onClick={() => setProofOrder(null)}
-                className="min-h-[44px] cursor-pointer rounded-xl border px-4 py-2 text-sm font-semibold"
-                style={{
-                  borderColor: 'var(--border-strong)',
-                  color: 'var(--ink-secondary)',
-                }}
+                className="btn-secondary"
               >
                 Cancel
               </button>
@@ -1245,8 +921,7 @@ export function TailorView({
                 type="button"
                 onClick={handleConfirmComplete}
                 disabled={!proofPhotoUrl || isCompressingProof}
-                className="min-h-[44px] cursor-pointer rounded-xl px-5 py-2 text-sm font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45"
-                style={{ backgroundColor: 'var(--sage)' }}
+                className="btn-sage"
               >
                 Complete &amp; Mark Ready
               </button>

@@ -19,16 +19,12 @@ export function SafeImage({
   if (!src || hasError) {
     return (
       <div
-        className={`flex flex-col items-center justify-center gap-2 text-center ${className}`}
-        style={{
-          backgroundColor: 'var(--bg-subtle)',
-          color: 'var(--ink-muted)',
-        }}
+        className={`safe-img-fallback ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Scissors className="h-5 w-5 opacity-60" aria-hidden="true" />
-        <span className="px-3 text-xs font-medium">{fallbackLabel}</span>
+        <Scissors size={20} strokeWidth={1.75} aria-hidden="true" />
+        <span>{fallbackLabel}</span>
       </div>
     );
   }

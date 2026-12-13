@@ -19,18 +19,18 @@ interface AdminImpactViewProps {
   onResetDemoData: () => void;
 }
 
-const ORDER_STATUS_TEXT: Record<OrderStatus, { label: string; color: string }> = {
-  pending: { label: 'Pending Quote', color: 'var(--amber-text)' },
-  quote_accepted: { label: 'Quote Accepted', color: 'var(--terracotta)' },
-  received: { label: 'Picked Up / Received', color: 'var(--terracotta)' },
-  stitching: { label: 'Stitching', color: 'var(--terracotta)' },
-  ready: { label: 'Ready / Delivered', color: 'var(--sage)' },
+const ORDER_STATUS_META: Record<OrderStatus, { label: string; className: string }> = {
+  pending: { label: 'Pending Quote', className: 'status-text status-pending' },
+  quote_accepted: { label: 'Quote Accepted', className: 'status-text status-active' },
+  received: { label: 'Picked Up / Received', className: 'status-text status-active' },
+  stitching: { label: 'Stitching', className: 'status-text status-active' },
+  ready: { label: 'Ready / Delivered', className: 'status-text status-ready' },
 };
 
-const TAILOR_STATUS_TEXT: Record<TailorStatus, { label: string; color: string }> = {
-  pending: { label: 'Pending Approval', color: 'var(--amber-text)' },
-  approved: { label: 'Approved', color: 'var(--sage)' },
-  rejected: { label: 'Rejected / Revoked', color: 'var(--terracotta)' },
+const TAILOR_STATUS_META: Record<TailorStatus, { label: string; className: string }> = {
+  pending: { label: 'Pending Approval', className: 'status-text status-pending' },
+  approved: { label: 'Approved', className: 'status-text status-approved' },
+  rejected: { label: 'Rejected / Revoked', className: 'status-text status-rejected' },
 };
 
 const TAILOR_SORT_PRIORITY: Record<TailorStatus, number> = {
@@ -123,39 +123,21 @@ export function AdminImpactView({
     setConfirmingReset(false);
   };
 
-  // PROTECTED ADMIN ACCESS GATE
   if (!isAdminLoggedIn) {
     return (
-      <div className="mx-auto max-w-md space-y-6 pb-16 pt-8 sm:pt-12">
-        <div className="space-y-1.5 text-center">
-          <p className="text-xs font-medium" style={{ color: 'var(--sage)' }}>
-            Protected Pilot Controls · Ghatkopar East
-          </p>
-          <h1
-            className="font-display text-3xl font-semibold tracking-tight"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            Admin Impact Login
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--ink-muted)' }}>
+      <div className="auth-shell auth-shell-narrow">
+        <div className="auth-header">
+          <p className="eyebrow-label">Protected Pilot Controls · Ghatkopar East</p>
+          <h1 className="dashboard-title">Admin Impact Login</h1>
+          <p className="section-subtitle">
             Enter the Admin PIN to manage tailor approvals and view circular-economy impact metrics.
           </p>
         </div>
 
-        <div
-          className="rounded-2xl border p-5 sm:p-7"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <form onSubmit={handleAdminSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="admin-pin-input"
-                className="block text-sm font-medium"
-                style={{ color: 'var(--ink-primary)' }}
-              >
+        <div className="auth-card">
+          <form onSubmit={handleAdminSubmit} className="auth-form">
+            <div className="field-group">
+              <label htmlFor="admin-pin-input" className="field-label">
                 Admin PIN / Password
               </label>
               <input
@@ -168,40 +150,25 @@ export function AdminImpactView({
                   if (pinError) setPinError('');
                 }}
                 placeholder="Enter Admin PIN"
-                className="font-mono-tabular min-h-[44px] w-full rounded-lg border px-3.5 py-2.5 text-sm"
-                style={{
-                  borderColor: 'var(--border-strong)',
-                  backgroundColor: 'var(--bg-surface)',
-                }}
+                className="form-input font-mono-tabular"
               />
             </div>
 
             {pinError && (
-              <p
-                role="alert"
-                className="text-xs font-medium"
-                style={{ color: 'var(--terracotta)' }}
-              >
+              <p role="alert" className="field-error">
                 {pinError}
               </p>
             )}
 
-            <button
-              type="submit"
-              className="inline-flex min-h-[46px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-colors"
-              style={{ backgroundColor: 'var(--terracotta)' }}
-            >
-              <Lock className="h-4 w-4" aria-hidden="true" />
+            <button type="submit" className="btn-primary btn-block">
+              <Lock size={16} aria-hidden="true" />
               Unlock Admin Dashboard
             </button>
           </form>
 
-          <p
-            className="mt-4 text-center text-xs"
-            style={{ color: 'var(--ink-muted)' }}
-          >
+          <p className="admin-pin-hint">
             Prototype demo PIN:{' '}
-            <span className="font-mono-tabular font-semibold" style={{ color: 'var(--ink-secondary)' }}>
+            <span className="font-mono-tabular" style={{ fontWeight: 600 }}>
               {ADMIN_DEMO_PIN}
             </span>
           </p>
@@ -210,175 +177,102 @@ export function AdminImpactView({
     );
   }
 
-  // AUTHENTICATED ADMIN DASHBOARD
   return (
-    <div className="space-y-10 pb-16 pt-4 sm:pt-8">
-      {/* Header + Reset Demo Data + Logout */}
-      <section
-        className="flex flex-col justify-between gap-4 border-b pb-6 sm:flex-row sm:items-end"
-        style={{ borderColor: 'var(--border-hairline)' }}
-      >
-        <div className="space-y-1">
-          <p className="text-xs font-medium" style={{ color: 'var(--sage)' }}>
+    <div className="dashboard-stack">
+      <section className="dashboard-header">
+        <div>
+          <p className="eyebrow-label">
             Ghatkopar East Pilot Coordinator · Circular Economy Tracker
           </p>
-          <h1
-            className="font-display text-3xl font-semibold tracking-tight sm:text-4xl"
-            style={{ color: 'var(--ink-primary)' }}
-          >
-            Admin Impact Overview
-          </h1>
-          <p className="text-sm" style={{ color: 'var(--ink-muted)' }}>
+          <h1 className="dashboard-title">Admin Impact Overview</h1>
+          <p className="section-subtitle">
             Approve local tailors, monitor garments kept in use, and review all pilot orders.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="dashboard-header-actions">
           {!confirmingReset ? (
             <button
               type="button"
               onClick={() => setConfirmingReset(true)}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-semibold transition-colors"
-              style={{
-                borderColor: 'var(--border-strong)',
-                backgroundColor: 'var(--bg-surface)',
-                color: 'var(--ink-primary)',
-              }}
+              className="btn-secondary"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw size={15} aria-hidden="true" />
               Reset Demo Data
             </button>
           ) : (
-            <div
-              className="flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2"
-              style={{
-                borderColor: 'var(--terracotta)',
-                backgroundColor: 'var(--terracotta-soft)',
-              }}
-            >
-              <span className="text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
-                Restore 2 default tailors &amp; sample orders?
-              </span>
-              <button
-                type="button"
-                onClick={handleConfirmReset}
-                className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1 text-xs font-semibold text-white"
-                style={{ backgroundColor: 'var(--terracotta)' }}
-              >
+            <div className="reset-confirm-bar">
+              <span>Restore 2 default tailors &amp; sample orders?</span>
+              <button type="button" onClick={handleConfirmReset} className="btn-primary btn-sm">
                 Confirm Reset
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmingReset(false)}
-                className="min-h-[36px] cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold"
-                style={{ color: 'var(--ink-secondary)' }}
+                className="btn-secondary btn-sm"
               >
                 Cancel
               </button>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={onAdminLogout}
-            className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-semibold transition-colors"
-            style={{
-              borderColor: 'var(--border-strong)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--ink-secondary)',
-            }}
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
+          <button type="button" onClick={onAdminLogout} className="btn-secondary">
+            <LogOut size={15} aria-hidden="true" />
             Logout
           </button>
         </div>
       </section>
 
-      {/* 1. TAILOR APPROVAL QUEUE (TOP SECTION) */}
-      <section aria-labelledby="tailor-approval-heading" className="space-y-4">
-        <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-          <h2
-            id="tailor-approval-heading"
-            className="font-display text-2xl font-semibold tracking-tight"
-            style={{ color: 'var(--ink-primary)' }}
-          >
+      {/* 1. TAILOR APPROVAL QUEUE */}
+      <section aria-labelledby="tailor-approval-heading" className="section-block">
+        <div className="section-header-row">
+          <h2 id="tailor-approval-heading" className="section-title">
             Tailor Approval Queue
           </h2>
-          <p className="text-xs" style={{ color: 'var(--ink-secondary)' }}>
-            <span className="font-mono-tabular font-semibold" style={{ color: 'var(--amber-text)' }}>
+          <p className="section-meta-note">
+            <span className="font-mono-tabular status-pending" style={{ fontWeight: 600 }}>
               {metrics.pendingTailorCount}
             </span>{' '}
             pending ·{' '}
-            <span className="font-mono-tabular font-semibold" style={{ color: 'var(--sage)' }}>
+            <span className="font-mono-tabular status-approved" style={{ fontWeight: 600 }}>
               {tailors.filter((t) => t.status === 'approved').length}
             </span>{' '}
             approved · {tailors.length} total registered
           </p>
         </div>
 
-        <div
-          className="overflow-hidden rounded-2xl border"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[700px] border-collapse text-left text-sm">
+        <div className="data-table-card">
+          <div className="table-scroll">
+            <table className="data-table">
               <thead>
-                <tr
-                  className="border-b text-xs font-semibold"
-                  style={{
-                    backgroundColor: 'var(--bg-canvas)',
-                    borderColor: 'var(--border-hairline)',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <th className="px-4 py-3">Tailor ID</th>
-                  <th className="px-4 py-3">Shop / Tailor Name</th>
-                  <th className="px-4 py-3">Ghatkopar Area</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Action</th>
+                <tr>
+                  <th>Tailor ID</th>
+                  <th>Shop / Tailor Name</th>
+                  <th>Ghatkopar Area</th>
+                  <th>Status</th>
+                  <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
                 {sortedTailors.map((tailor) => {
-                  const statusMeta = TAILOR_STATUS_TEXT[tailor.status];
+                  const statusMeta = TAILOR_STATUS_META[tailor.status];
                   return (
-                    <tr
-                      key={tailor.id}
-                      className="border-b last:border-b-0"
-                      style={{ borderColor: 'var(--border-hairline)' }}
-                    >
-                      <td
-                        className="font-mono-tabular whitespace-nowrap px-4 py-3.5 text-xs font-semibold"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
+                    <tr key={tailor.id}>
+                      <td className="font-mono-tabular nowrap" style={{ fontWeight: 600 }}>
                         {tailor.id}
                       </td>
-                      <td
-                        className="whitespace-nowrap px-4 py-3.5 font-semibold"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
+                      <td className="nowrap" style={{ fontWeight: 600 }}>
                         {tailor.name}
                       </td>
-                      <td className="px-4 py-3.5 text-xs sm:text-sm" style={{ color: 'var(--ink-secondary)' }}>
-                        {tailor.area}
-                      </td>
-                      <td
-                        className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold"
-                        style={{ color: statusMeta.color }}
-                      >
-                        {statusMeta.label}
-                      </td>
-                      <td className="whitespace-nowrap px-4 py-3 text-right">
-                        <div className="inline-flex items-center justify-end gap-2">
+                      <td style={{ color: 'var(--ink-secondary)' }}>{tailor.area}</td>
+                      <td className={statusMeta.className}>{statusMeta.label}</td>
+                      <td className="text-right nowrap">
+                        <div className="table-action-group">
                           <button
                             type="button"
                             disabled={tailor.status === 'approved'}
                             onClick={() => onUpdateTailorStatus(tailor.id, 'approved')}
-                            className="min-h-[36px] cursor-pointer rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-                            style={{ backgroundColor: 'var(--sage)' }}
+                            className="btn-sage btn-sm"
                           >
                             Approve
                           </button>
@@ -386,12 +280,7 @@ export function AdminImpactView({
                             type="button"
                             disabled={tailor.status === 'rejected'}
                             onClick={() => onUpdateTailorStatus(tailor.id, 'rejected')}
-                            className="min-h-[36px] cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-semibold transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
-                            style={{
-                              borderColor: 'var(--terracotta)',
-                              color: 'var(--terracotta)',
-                              backgroundColor: 'var(--bg-surface)',
-                            }}
+                            className="btn-danger-outline"
                           >
                             Reject / Revoke
                           </button>
@@ -408,199 +297,104 @@ export function AdminImpactView({
 
       {/* 2. CIRCULAR-ECONOMY PILOT KPI CARDS */}
       <section aria-label="Circular economy impact KPIs" className="kpi-grid">
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Total Garments Kept in Use
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--sage)' }}
-          >
-            {metrics.garmentsKeptInUse}
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Across {metrics.completedCount} completed repair orders
-          </p>
+        <div className="kpi-card">
+          <p className="kpi-label">Total Garments Kept in Use</p>
+          <p className="kpi-value kpi-value-sage">{metrics.garmentsKeptInUse}</p>
+          <p className="kpi-sub">Across {metrics.completedCount} completed repair orders</p>
         </div>
 
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Estimated Textile Waste Saved
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--sage)' }}
-          >
-            {metrics.wasteSavedKg.toFixed(1)} kg
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Calculated at ~0.4 kg per garment mended
-          </p>
+        <div className="kpi-card">
+          <p className="kpi-label">Estimated Textile Waste Saved</p>
+          <p className="kpi-value kpi-value-sage">{metrics.wasteSavedKg.toFixed(1)} kg</p>
+          <p className="kpi-sub">Calculated at ~0.4 kg per garment mended</p>
         </div>
 
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Average Repair Cost
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--terracotta)' }}
-          >
-            {formatRupees(metrics.avgRepairCost)}
-          </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Per garment across {orders.length} pilot orders
-          </p>
+        <div className="kpi-card">
+          <p className="kpi-label">Average Repair Cost</p>
+          <p className="kpi-value kpi-value-terracotta">{formatRupees(metrics.avgRepairCost)}</p>
+          <p className="kpi-sub">Per garment across {orders.length} pilot orders</p>
         </div>
 
-        <div
-          className="rounded-xl border p-5"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <p className="text-xs font-medium" style={{ color: 'var(--ink-muted)' }}>
-            Average Turnaround Time
-          </p>
-          <p
-            className="font-mono-tabular mt-2 text-3xl font-semibold"
-            style={{ color: 'var(--ink-primary)' }}
-          >
+        <div className="kpi-card">
+          <p className="kpi-label">Average Turnaround Time</p>
+          <p className="kpi-value">
             {metrics.avgTurnaroundHrs > 0 ? `${metrics.avgTurnaroundHrs} hrs` : '—'}
           </p>
-          <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Mean completion time for delivered orders
-          </p>
+          <p className="kpi-sub">Mean completion time for delivered orders</p>
         </div>
       </section>
 
       {/* 3. COMPLETE ORDER LOG TABLE */}
-      <section aria-labelledby="order-log-heading" className="space-y-4">
-        <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
-          <h2
-            id="order-log-heading"
-            className="font-display text-2xl font-semibold tracking-tight"
-            style={{ color: 'var(--ink-primary)' }}
-          >
+      <section aria-labelledby="order-log-heading" className="section-block">
+        <div className="section-header-row">
+          <h2 id="order-log-heading" className="section-title">
             Complete Order Log
           </h2>
-          <p className="font-mono-tabular text-xs" style={{ color: 'var(--ink-secondary)' }}>
+          <p className="section-meta-note font-mono-tabular">
             Platform Commission Earned (10%): {formatRupees(metrics.completedCommission)} realized ·{' '}
             {formatRupees(metrics.totalCommission)} total logged
           </p>
         </div>
 
-        <div
-          className="overflow-hidden rounded-2xl border"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
-          }}
-        >
-          <div className="w-full overflow-x-auto">
-            <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+        <div className="data-table-card">
+          <div className="table-scroll">
+            <table className="data-table">
               <thead>
-                <tr
-                  className="border-b text-xs font-semibold"
-                  style={{
-                    backgroundColor: 'var(--bg-canvas)',
-                    borderColor: 'var(--border-hairline)',
-                    color: 'var(--ink-secondary)',
-                  }}
-                >
-                  <th className="px-4 py-3">Order ID</th>
-                  <th className="px-4 py-3">Customer &amp; Repair</th>
-                  <th className="px-4 py-3">Tailor</th>
-                  <th className="px-4 py-3 text-right">Qty</th>
-                  <th className="px-4 py-3 text-right">Order Total</th>
-                  <th className="px-4 py-3 text-right">Commission (10%)</th>
-                  <th className="px-4 py-3 text-right">Turnaround</th>
-                  <th className="px-4 py-3">Status</th>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer &amp; Repair</th>
+                  <th>Tailor</th>
+                  <th className="text-right">Qty</th>
+                  <th className="text-right">Order Total</th>
+                  <th className="text-right">Commission (10%)</th>
+                  <th className="text-right">Turnaround</th>
+                  <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {orders.map((order) => {
                   const tailor = findTailorById(tailors, order.tailorId);
                   const { finalTotal, commission } = calculateOrderFinancials(order);
-                  const statusMeta = ORDER_STATUS_TEXT[order.status];
+                  const statusMeta = ORDER_STATUS_META[order.status];
 
                   return (
-                    <tr
-                      key={order.id}
-                      className="border-b last:border-b-0"
-                      style={{ borderColor: 'var(--border-hairline)' }}
-                    >
-                      <td
-                        className="font-mono-tabular whitespace-nowrap px-4 py-3.5 text-xs font-semibold"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
+                    <tr key={order.id}>
+                      <td className="font-mono-tabular nowrap" style={{ fontWeight: 600 }}>
                         {order.id}
                       </td>
-                      <td className="px-4 py-3.5">
-                        <p className="font-medium" style={{ color: 'var(--ink-primary)' }}>
+                      <td>
+                        <p style={{ fontWeight: 600 }}>
                           {order.garmentType} — {order.serviceName}
                         </p>
-                        <p className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+                        <p className="field-helper">
                           {order.customerName}
                           {order.isBulk ? ' · 15% Bulk Discount' : ''}
                           {order.handoffMethod === 'pickup' ? ' · Pickup (+₹30)' : ' · Drop-off'}
                         </p>
                       </td>
-                      <td
-                        className="whitespace-nowrap px-4 py-3.5 text-xs sm:text-sm"
-                        style={{ color: 'var(--ink-secondary)' }}
-                      >
+                      <td className="nowrap" style={{ color: 'var(--ink-secondary)' }}>
                         {tailor ? `${tailor.name} (${tailor.id})` : order.tailorId}
                       </td>
+                      <td className="font-mono-tabular text-right">{order.quantity}</td>
                       <td
-                        className="font-mono-tabular px-4 py-3.5 text-right"
-                        style={{ color: 'var(--ink-primary)' }}
-                      >
-                        {order.quantity}
-                      </td>
-                      <td
-                        className="font-mono-tabular whitespace-nowrap px-4 py-3.5 text-right font-semibold"
-                        style={{ color: 'var(--ink-primary)' }}
+                        className="font-mono-tabular text-right nowrap"
+                        style={{ fontWeight: 600 }}
                       >
                         {formatRupees(finalTotal)}
                       </td>
                       <td
-                        className="font-mono-tabular whitespace-nowrap px-4 py-3.5 text-right font-medium"
-                        style={{ color: 'var(--sage)' }}
+                        className="font-mono-tabular text-right nowrap status-approved"
+                        style={{ fontWeight: 600 }}
                       >
                         {formatRupees(commission)}
                       </td>
                       <td
-                        className="font-mono-tabular whitespace-nowrap px-4 py-3.5 text-right text-xs"
-                        style={{ color: 'var(--ink-muted)' }}
+                        className="font-mono-tabular text-right nowrap"
+                        style={{ color: 'var(--ink-muted)', fontSize: '0.8rem' }}
                       >
                         {order.actualTurnaroundHrs ? `${order.actualTurnaroundHrs} hrs` : 'In progress'}
                       </td>
-                      <td
-                        className="whitespace-nowrap px-4 py-3.5 text-xs font-semibold"
-                        style={{ color: statusMeta.color }}
-                      >
-                        {statusMeta.label}
-                      </td>
+                      <td className={statusMeta.className}>{statusMeta.label}</td>
                     </tr>
                   );
                 })}

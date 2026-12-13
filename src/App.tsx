@@ -82,7 +82,6 @@ export default function App() {
         tailor.id === tailorId ? { ...tailor, status: nextStatus } : tailor
       )
     );
-    // If an active logged-in tailor gets rejected/revoked, log them out immediately
     if (nextStatus !== 'approved' && loggedInTailorId === tailorId) {
       setLoggedInTailorId(null);
     }
@@ -140,23 +139,12 @@ export default function App() {
   };
 
   return (
-    <div
-      className="flex min-h-screen flex-col"
-      style={{ backgroundColor: 'var(--bg-canvas)', color: 'var(--ink-primary)' }}
-    >
+    <div className="app-shell">
       <Navbar activeRole={activeRole} onRoleChange={setActiveRole} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+      <main className="app-main">
         {storageWarning && (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border px-4 py-3 text-xs font-medium"
-            style={{
-              backgroundColor: 'var(--amber-soft)',
-              borderColor: 'var(--amber-text)',
-              color: 'var(--amber-text)',
-            }}
-          >
+          <div role="alert" className="alert-banner alert-banner-amber" style={{ marginTop: 16 }}>
             {storageWarning}
           </div>
         )}
@@ -197,18 +185,9 @@ export default function App() {
         )}
       </main>
 
-      <footer
-        className="border-t py-6"
-        style={{
-          borderColor: 'var(--border-hairline)',
-          backgroundColor: 'var(--bg-canvas)',
-        }}
-      >
-        <div
-          className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 text-xs sm:flex-row sm:items-center sm:px-6"
-          style={{ color: 'var(--ink-muted)' }}
-        >
-          <p className="font-medium" style={{ color: 'var(--ink-secondary)' }}>
+      <footer className="app-footer">
+        <div className="app-footer-inner">
+          <p className="app-footer-title">
             ReWear Loop · The Universal School, Tilak Road / Sindhu Wadi, Ghatkopar East, Mumbai
             400077
           </p>
