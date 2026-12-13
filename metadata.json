@@ -1,0 +1,6 @@
+{
+  "name": "ReWear Loop",
+  "description": "Neighborhood clothing-repair service connecting local customers with vetted tailors to keep garments in use.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
